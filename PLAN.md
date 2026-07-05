@@ -90,8 +90,11 @@ something that runs. We'll later split each into concrete iterations/tasks.
 - **Done when:** a window opens showing a shape you control the color/position of.
 - *Learning:* nodes, scenes, the main loop, `_process` vs `_physics_process`, `_draw`.
 
-### M1 — Movement skeleton  *(FIRST TARGET MILESTONE)*
-The chosen first milestone. No combat.
+### M1 — Movement skeleton  *(CODE-COMPLETE — awaiting hotseat playtest)*
+The chosen first milestone. No combat. Implemented: deterministic `sim/` core
+(`Simulation.run` over a fixed 60-tick/s, 5s window, stop-at-wall collision),
+`game/Main.gd` planning→resolve state machine with interpolated playback, and GdUnit4
+tests in `test/` (determinism + movement + wall-stop).
 - Map model: a rectangle arena with a few wall segments (hard-coded data).
 - Two units (colored circles), one per player.
 - **Planning:** click to lay down waypoints for the active unit → a path.
@@ -197,7 +200,8 @@ consumes plain `orders` data, an LLM is "just another player." Candidate ideas:
 ## 8. Immediate next steps
 
 1. ~~Install Godot~~ — done: **Godot 4.3 stable** at `/Applications/Godot.app`.
-2. Turn this folder into a Godot project + git repo (`.gitignore` for Godot).
-3. Split **M0 and M1** into concrete iteration tasks and start building.
+2. ~~Turn this folder into a Godot project + git repo~~ — done (M0).
+3. ~~Build **M1** (movement skeleton)~~ — code-complete; **hotseat playtest to sign off.**
+4. Then split **M2** (turn loop & preview) into concrete iteration tasks.
 
-> When ready, we'll take M1 and break it into small, ordered coding tasks.
+> Next up: playtest M1 in the Godot editor, then plan M2.

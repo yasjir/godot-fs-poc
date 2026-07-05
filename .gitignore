@@ -16,3 +16,7 @@ mono_crash.*.json
 
 # macOS
 .DS_Store
+
+# GdUnit4 test output
+reports/
+

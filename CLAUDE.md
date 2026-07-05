@@ -42,26 +42,34 @@ orders, commentary) once the game is roughly playable.
    an LLM later act as "just another player" emitting orders.
 
 ## Milestone status
-Roadmap M0–M7 lives in PLAN.md §4. **M0 (project bootstrap) is DONE:** the folder is a
-runnable Godot 4.3 project (`project.godot`) with a `game/Main.tscn` root `Node2D` +
-`game/Main.gd` that draws a placeholder rectangle via `_draw()`. **Current target: M1
-— movement skeleton** (two players draw paths, resolve simultaneously over a fixed ~5s
-window, respect walls; no combat yet).
+Roadmap M0–M7 lives in PLAN.md §4. **M0 (project bootstrap) is DONE.** **M1 (movement
+skeleton) is CODE-COMPLETE** (awaiting a human hotseat playtest to sign off):
+- Deterministic sim core in `sim/` — `Simulation.run(map, unit_starts, orders) -> SimResult`
+  advances units in fixed ticks (60/s, 300-tick / 5s turn), constant speed, stop-at-wall
+  collision (swept circle vs wall segments). Pure `RefCounted`, no Godot/input/RNG deps.
+  Positions are floats (deterministic on one machine; integer fixed-point deferred — see
+  the NOTE comment in `sim/simulation.gd`).
+- Presentation in `game/Main.gd` + `Main.tscn`: `Phase` state machine
+  (P1_PLAN → P2_PLAN → RESOLVE → DONE), click-to-add-waypoints, HUD `Label`, and
+  interpolated playback of the precomputed `SimResult` in `_process`.
+- Tests in `test/` (GdUnit4) — 12 green, incl. the determinism linchpin + wall-stop.
+- **Next target: M2** (turn loop & preview — see PLAN.md §4).
 
 > **Update this section as milestones progress.** When starting/finishing a milestone,
 > note it here so the next session knows where things stand.
 
 ## Conventions (fill in as they emerge)
-- **Directory layout:** `game/` holds Godot scenes (`.tscn`) and their attached scripts
-  (`.gd`) — the presentation/input layer. `sim/` (pure deterministic simulation core)
-  and `test/` (GUT tests) are **not created yet**; add them in M1 when there's actual
-  sim logic to house and test. Don't create empty dirs ahead of need (git won't track
-  them anyway).
+- **Directory layout:** `game/` holds Godot scenes (`.tscn`) + attached scripts (`.gd`) —
+  the presentation/input layer. `sim/` holds the pure deterministic simulation core
+  (`RefCounted` classes with `class_name`: `Simulation`, `WorldMap`, `UnitStart`,
+  `SimResult`) — no Godot node/input/RNG deps. `test/` holds GdUnit4 suites.
 - **Main scene:** `res://game/Main.tscn` (set as `run/main_scene` in `project.godot`).
 - **Rendering:** project uses the `gl_compatibility` renderer (portable, fine for 2D
   placeholder shapes).
-- Consider **GUT** (Godot Unit Test) or built-in testing for the simulation core once
-  `sim/` exists.
+- **Testing:** **GdUnit4 v5.1.1** (v6+ needs Godot 4.5; we're on 4.3) is installed under
+  `addons/gdUnit4/` and enabled in `project.godot`. Run the sim tests headless with
+  `./run_tests.sh` (wraps the GdUnit4 CLI; passes `--ignoreHeadlessMode` since the sim
+  tests use no UI input). Scene/input tests are NOT reliable headless — playtest those.
 
 ## Available tooling
 - A **Claude skill/plugin for Godot** is installed and available in this environment
