@@ -68,8 +68,8 @@ deterministic. Rough layering:
 ```
 
 Guiding principles:
-- **Determinism:** the sim advances in **fixed timesteps** (e.g. 60 logic ticks per
-  5s turn). Same orders + same map ⇒ same result, every time. Avoid frame-rate- or
+- **Determinism:** the sim advances in **fixed timesteps** (60 logic ticks per
+  second → 300 per 5s turn). Same orders + same map ⇒ same result, every time. Avoid frame-rate- or
   float-drift-dependent logic; no randomness (or a seeded RNG only).
 - **Data-driven turns:** a turn = `(map, list_of_orders)` → `simulation_result`
   (positions over time, shots fired, deaths). Rendering just plays back the result.
@@ -180,8 +180,8 @@ consumes plain `orders` data, an LLM is "just another player." Candidate ideas:
 - **M3:** Raycasting / `PhysicsDirectSpaceState2D` or manual segment math, occlusion.
 - **M4:** Timers/ticks, resources (`Resource`) for data (weapons, units).
 - **M5:** Scene transitions, game state persistence within a session.
-- Throughout: GDScript typing, project organization, and (recommended) **GUT** or
-  built-in tools for unit-testing the simulation core.
+- Throughout: GDScript typing, project organization, and **GdUnit4** (the framework
+  this project settled on — see CLAUDE.md) for unit-testing the simulation core.
 
 ---
 

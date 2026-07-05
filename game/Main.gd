@@ -29,15 +29,20 @@ var _live_pos := PackedVector2Array()  # unit positions to draw this frame
 @onready var _info: Label = $HUD/InfoLabel
 
 func _ready() -> void:
-	_reset_turn()
+	_start_match()
 
-func _reset_turn() -> void:
+## Begin a fresh match: units at their fixed spawns.
+func _start_match() -> void:
 	_map = WorldMap.default_map()
 	# Two fixed spawns on opposite sides of the arena.
 	_unit_starts = [
 		UnitStart.new(Vector2(140, 360), Simulation.DEFAULT_SPEED, Simulation.DEFAULT_RADIUS),
 		UnitStart.new(Vector2(1140, 360), Simulation.DEFAULT_SPEED, Simulation.DEFAULT_RADIUS),
 	]
+	_begin_planning()
+
+## Start planning a turn from the units' current start positions.
+func _begin_planning() -> void:
 	_orders = [PackedVector2Array(), PackedVector2Array()]
 	_result = null
 	_playback_t = 0.0
@@ -45,6 +50,20 @@ func _reset_turn() -> void:
 	_phase = Phase.P1_PLAN
 	_update_hud()
 	queue_redraw()
+
+## Continue the match: each unit keeps the position it ended the last turn at, and we
+## plan a fresh turn from there. (Full multi-turn loop/preview is M2; this is the
+## minimal "keep playing" carry-forward.)
+##
+## Seed from the SimResult's final tick — the authoritative sim output — never from
+## _live_pos, which is an interpolated render position and may drift from the sim if
+## playback is ever skipped, paused, or re-timed.
+func _next_turn() -> void:
+	for i in _unit_starts.size():
+		var prev: UnitStart = _unit_starts[i]
+		var end_pos := _result.position_at(i, Simulation.TURN_TICKS)
+		_unit_starts[i] = UnitStart.new(end_pos, prev.speed, prev.radius)
+	_begin_planning()
 
 ## Which unit is being planned in the current phase (-1 during resolve/done).
 func _active_unit() -> int:
@@ -72,7 +91,7 @@ func _unhandled_input(event: InputEvent) -> void:
 					_undo_waypoint(unit)
 			KEY_R:
 				if _phase == Phase.DONE:
-					_reset_turn()
+					_next_turn()
 
 func _add_waypoint(unit: int, point: Vector2) -> void:
 	var wps: PackedVector2Array = _orders[unit]
@@ -131,11 +150,12 @@ func _update_hud() -> void:
 		Phase.RESOLVE:
 			_info.text = "Resolving…"
 		Phase.DONE:
-			_info.text = "Turn complete — press R to plan a new turn"
+			_info.text = "Turn complete — press R to plan the next turn (units keep their positions)"
 
 func _draw() -> void:
 	_draw_arena()
 	_draw_paths()
+	_draw_stop_markers()
 	_draw_units()
 
 func _draw_arena() -> void:
@@ -158,6 +178,28 @@ func _draw_paths() -> void:
 		draw_polyline(pts, color, 2.0)
 		for wp in wps:
 			draw_circle(wp, WAYPOINT_DOT, color)
+
+## While planning, mark where each unit will actually be when the 5s turn ends. This
+## may fall short of the drawn path (a unit only travels speed*TURN_SECONDS per turn)
+## or sit at a wall it runs into.
+func _draw_stop_markers() -> void:
+	if _phase != Phase.P1_PLAN and _phase != Phase.P2_PLAN:
+		return
+	for unit in _orders.size():
+		if _orders[unit].is_empty():
+			continue
+		var stop := _turn_end_point(unit)
+		var color: Color = UNIT_COLORS[unit]
+		var r: float = _unit_starts[unit].radius
+		# Hollow footprint ring at the stop point + a center dot.
+		draw_arc(stop, r, 0.0, TAU, 32, color, 2.0, true)
+		draw_circle(stop, 2.0, color)
+
+## Where `unit` ends up after one turn given its current path. Reuses the sim so the
+## marker respects walls and the per-turn travel limit exactly as resolution will.
+func _turn_end_point(unit: int) -> Vector2:
+	var result := Simulation.run(_map, [_unit_starts[unit]], [_orders[unit]])
+	return result.position_at(0, Simulation.TURN_TICKS)
 
 func _draw_units() -> void:
 	for i in _unit_starts.size():
