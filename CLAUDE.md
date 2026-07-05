@@ -42,18 +42,26 @@ orders, commentary) once the game is roughly playable.
    an LLM later act as "just another player" emitting orders.
 
 ## Milestone status
-Roadmap M0–M7 lives in PLAN.md §4. **Current target: M1 — movement skeleton**
-(two players draw paths, resolve simultaneously over a fixed ~5s window, respect walls;
-no combat yet). M0 = project bootstrap.
+Roadmap M0–M7 lives in PLAN.md §4. **M0 (project bootstrap) is DONE:** the folder is a
+runnable Godot 4.3 project (`project.godot`) with a `game/Main.tscn` root `Node2D` +
+`game/Main.gd` that draws a placeholder rectangle via `_draw()`. **Current target: M1
+— movement skeleton** (two players draw paths, resolve simultaneously over a fixed ~5s
+window, respect walls; no combat yet).
 
 > **Update this section as milestones progress.** When starting/finishing a milestone,
 > note it here so the next session knows where things stand.
 
 ## Conventions (fill in as they emerge)
-- Directory layout, naming, and test setup: TBD — establish during M0/M1 and record
-  here (e.g. `sim/` for the pure simulation core, `game/` for Godot scenes/nodes,
-  `test/` for GUT tests).
-- Consider **GUT** (Godot Unit Test) or built-in testing for the simulation core.
+- **Directory layout:** `game/` holds Godot scenes (`.tscn`) and their attached scripts
+  (`.gd`) — the presentation/input layer. `sim/` (pure deterministic simulation core)
+  and `test/` (GUT tests) are **not created yet**; add them in M1 when there's actual
+  sim logic to house and test. Don't create empty dirs ahead of need (git won't track
+  them anyway).
+- **Main scene:** `res://game/Main.tscn` (set as `run/main_scene` in `project.godot`).
+- **Rendering:** project uses the `gl_compatibility` renderer (portable, fine for 2D
+  placeholder shapes).
+- Consider **GUT** (Godot Unit Test) or built-in testing for the simulation core once
+  `sim/` exists.
 
 ## Available tooling
 - A **Claude skill/plugin for Godot** is installed and available in this environment
